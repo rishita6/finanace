@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance Dashboard — Login</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, sans-serif;
+    background: #1a3c6e;   
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card {
+    background: #ffffff;
+    padding: 40px 36px;
+    border-radius: 14px;
+    width: 380px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+  }
+
+  .logo {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .logo .icon {
+    width: 52px; height: 52px;
+    background: #1a3c6e;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .logo h1 { font-size: 20px; color: #1a3c6e; font-weight: 700; }
+  .logo p  { font-size: 13px; color: #888; margin-top: 4px; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+  }
+
+  input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid #dde2ea;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 18px;
+    outline: none;
+    transition: border-color 0.2s;
+    color: #222;
+  }
+
+  input:focus { border-color: #1a3c6e; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    background: #f47c20;   
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary:hover    { background: #d9680f; }
+  .btn-primary:disabled { background: #f0b07a; cursor: default; }
+
+  .error-box {
+    background: #fff3f0;
+    color: #c0392b;
+    padding: 10px 13px;
+    border-radius: 7px;
+    border-left: 3px solid #e74c3c;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .register-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #666;
+  }
+
+  .register-link a {
+    color: #f47c20;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .register-link a:hover { text-decoration: underline; }
+
+  .demo-hint {
+    margin-top: 22px;
+    padding: 14px;
+    background: #f0f5ff;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #555;
+    line-height: 1.9;
+    border-left: 3px solid #1a3c6e;
+  }
+
+  .demo-hint strong { color: #1a3c6e; display: block; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    
+    <h1>Finance Dashboard</h1>
+    <p>Sign in to your account</p>
+  </div>
+
+  <div class="error-box" id="err"></div>
+
+  <label for="email">Email Address</label>
+  <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+
+  <label for="password">Password</label>
+  <input type="password" id="password" placeholder="••••••••"
+         autocomplete="current-password"
+         onkeydown="if(event.key==='Enter') login()">
+
+  <button class="btn-primary" id="btn" onclick="login()">Sign In</button>
+
+  <div class="register-link">
+    Don't have an account? <a href="/register">Create one</a>
+  </div>
+
+  <div class="demo-hint">
+    <strong>Demo Accounts</strong>
+    admin@demo.com / admin123<br>
+    analyst@demo.com / analyst123<br>
+    viewer@demo.com / viewer123
+  </div>
+</div>
+
+<script>
+  async function login() {
+    const email    = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const errEl    = document.getElementById("err");
+    const btn      = document.getElementById("btn");
+
+    errEl.style.display = "none";
+
+    if (!email || !password) {
+      errEl.textContent   = "Please enter your email and password.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    btn.textContent = "Signing in…";
+    btn.disabled    = true;
+
+    try {
+      const res  = await fetch("/auth/login", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (!data.success) {
+        errEl.textContent   = data.error || "Login failed.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      // Store the JWT token and user info in localStorage
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user",  JSON.stringify(data.user));
+
+      window.location.href = "/";
+
+    } catch (e) {
+      errEl.textContent   = "Could not connect to server. Is Flask running?";
+      errEl.style.display = "block";
+    } finally {
+      btn.textContent = "Sign In";
+      btn.disabled    = false;
+    }
+  }
+</script>
+</body>
+</html>

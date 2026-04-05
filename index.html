@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance Dashboard</title>
+<style>
+  /* ── Base ── */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f0f4fa; color: #222; }
+  a    { text-decoration: none; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    position: fixed; top: 0; left: 0;
+    width: 220px; height: 100vh;
+    background: #1a3c6e;
+    display: flex; flex-direction: column;
+    z-index: 100;
+  }
+
+  .sidebar .brand {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .sidebar .brand h1 { font-size: 16px; color: #fff; font-weight: 700; }
+  .sidebar .brand p  { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 3px; }
+
+  .sidebar .user-info {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .sidebar .user-info .uname { font-size: 13px; color: #fff; font-weight: 600; }
+  .sidebar .user-info .urole {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 2px 9px;
+    background: #f47c20;
+    color: #fff;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .nav { flex: 1; padding: 12px 0; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 20px;
+    color: rgba(255,255,255,0.65);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover  { background: rgba(255,255,255,0.07); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,0.1); color: #fff; border-left-color: #f47c20; }
+  .nav-item .icon  { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar .logout {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-logout {
+    width: 100%;
+    padding: 9px;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.8);
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-logout:hover { background: rgba(244,124,32,0.7); color: #fff; }
+
+  .main { margin-left: 220px; padding: 28px 28px; min-height: 100vh; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a3c6e;
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #e0e8f5;
+  }
+
+  /* ── Summary cards ── */
+  .cards { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  .card {
+    background: #fff;
+    padding: 20px 22px;
+    border-radius: 11px;
+    flex: 1; min-width: 160px;
+    box-shadow: 0 1px 6px rgba(26,60,110,0.08);
+    border-top: 3px solid #e0e8f5;
+  }
+  .card.c-blue   { border-top-color: #1a3c6e; }
+  .card.c-orange { border-top-color: #f47c20; }
+  .card.c-green  { border-top-color: #27ae60; }
+  .card.c-red    { border-top-color: #e74c3c; }
+
+  .card .clabel { font-size: 12px; color: #888; margin-bottom: 7px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .card .cvalue { font-size: 26px; font-weight: 700; color: #1a3c6e; }
+  .card.c-orange .cvalue { color: #f47c20; }
+  .card.c-green  .cvalue { color: #27ae60; }
+  .card.c-red    .cvalue { color: #e74c3c; }
+
+  .section {
+    background: #fff;
+    border-radius: 11px;
+    padding: 22px 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 1px 6px rgba(26,60,110,0.08);
+  }
+  .section h3 { font-size: 14px; font-weight: 700; color: #1a3c6e; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ── Form elements ── */
+  .form-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .form-row input, .form-row select, .form-row textarea {
+    flex: 1; min-width: 130px;
+    padding: 9px 12px;
+    border: 1.5px solid #dde2ea;
+    border-radius: 7px;
+    font-size: 13px;
+    outline: none;
+    color: #222;
+    transition: border-color 0.2s;
+  }
+  .form-row input:focus, .form-row select:focus { border-color: #1a3c6e; }
+
+  .btn-orange {
+    padding: 9px 20px;
+    background: #f47c20;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .btn-orange:hover { background: #d9680f; }
+
+  .btn-blue {
+    padding: 8px 16px;
+    background: #1a3c6e;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-blue:hover { background: #14305a; }
+
+  .btn-ghost {
+    padding: 8px 14px;
+    background: #f0f4fa;
+    color: #444;
+    border: 1.5px solid #dde2ea;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { background: #e0e8f5; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 9px 12px; color: #888; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1.5px solid #eef0f5; }
+  td { padding: 10px 12px; border-bottom: 1px solid #f3f5f9; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafbff; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge.income  { background: #e8f8f0; color: #1a7a1a; }
+  .badge.expense { background: #fef0ee; color: #c0392b; }
+  .badge.admin   { background: #fef0e6; color: #c05800; }
+  .badge.analyst { background: #e8eefa; color: #1a3c6e; }
+  .badge.viewer  { background: #f3f5f9; color: #555; }
+  .badge.active  { background: #e8f8f0; color: #1a7a1a; }
+  .badge.inactive{ background: #f3f5f9; color: #999; }
+
+  .btn-del {
+    padding: 4px 10px;
+    background: #fef0ee;
+    color: #c0392b;
+    border: 1px solid #f5c6c0;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+  .btn-del:hover { background: #fce0dc; }
+
+  .btn-edit {
+    padding: 4px 10px;
+    background: #e8eefa;
+    color: #1a3c6e;
+    border: 1px solid #c5d2ef;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+    margin-right: 4px;
+  }
+  .btn-edit:hover { background: #d0dcf5; }
+
+  .pagination { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 13px; }
+  .pagination button {
+    padding: 6px 14px;
+    border: 1.5px solid #dde2ea;
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+  .pagination button:hover:not(:disabled) { background: #f0f4fa; border-color: #1a3c6e; }
+  .pagination button:disabled { opacity: 0.4; cursor: default; }
+  .pagination .pinfo { color: #888; font-size: 12px; }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  .toast.show    { transform: translateY(0); opacity: 1; }
+  .toast.success { background: #1a3c6e; color: #fff; }
+  .toast.error   { background: #e74c3c; color: #fff; }
+
+  .msg-box {
+    padding: 10px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .msg-box.ok  { background: #f0fff4; color: #1a7a1a; border-left: 3px solid #2ecc71; }
+  .msg-box.err { background: #fff3f0; color: #c0392b; border-left: 3px solid #e74c3c; }
+
+  /* ── Insight cards ── */
+  .insight-grid { display: flex; gap: 14px; flex-wrap: wrap; }
+  .insight-card {
+    background: #f8faff;
+    border: 1.5px solid #e0e8f5;
+    border-radius: 9px;
+    padding: 16px 18px;
+    flex: 1; min-width: 160px;
+  }
+  .insight-card .ilabel { font-size: 11px; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+  .insight-card .ivalue { font-size: 20px; font-weight: 700; color: #1a3c6e; }
+  .insight-card .isub   { font-size: 12px; color: #888; margin-top: 3px; }
+
+  .trend-row-income  td:nth-child(2) { color: #27ae60; font-weight: 600; }
+  .trend-row-expense td:nth-child(3) { color: #e74c3c; font-weight: 600; }
+
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: #aaa;
+  }
+  .empty-state .eicon { font-size: 36px; margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; }
+
+  .dashboard-trends-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 900px) {
+    .dashboard-trends-grid { grid-template-columns: 1fr; }
+  }
+  .chart-canvas-wrap {
+    position: relative;
+    height: 280px;
+    max-width: 100%;
+  }
+  .chart-canvas-wrap.pie-wrap { height: 300px; max-width: 420px; margin: 0 auto; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="brand">
+    <h1>Finance</h1>
+    <p>Dashboard</p>
+  </div>
+
+  <div class="user-info">
+    <div class="uname" id="sidebar-name">Loading…</div>
+    <span class="urole" id="sidebar-role"></span>
+  </div>
+
+  <nav class="nav" id="nav"></nav>
+
+  <div class="logout">
+    <button class="btn-logout" onclick="logout()">Sign Out</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="page active" id="page-dashboard">
+    <div class="page-title">Dashboard Overview</div>
+
+    <div class="cards" id="summary-cards">
+      <div class="card c-blue">
+        <div class="clabel">Total Income</div>
+        <div class="cvalue" id="s-income">—</div>
+      </div>
+      <div class="card c-orange">
+        <div class="clabel">Total Expense</div>
+        <div class="cvalue" id="s-expense">—</div>
+      </div>
+      <div class="card c-green">
+        <div class="clabel">Net Balance</div>
+        <div class="cvalue" id="s-balance">—</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Expenses by category</h3>
+      <div class="chart-canvas-wrap pie-wrap"><canvas id="chart-expense-pie" aria-label="Expense pie chart"></canvas></div>
+      <p id="pie-empty" style="display:none;text-align:center;color:#aaa;padding:24px">No expense data to chart yet.</p>
+    </div>
+
+    <div class="dashboard-trends-grid">
+      <div class="section" style="margin-bottom:0">
+        <h3>Monthly trends</h3>
+        <div class="chart-canvas-wrap"><canvas id="chart-trend-monthly" aria-label="Monthly trends chart"></canvas></div>
+      </div>
+      <div class="section" style="margin-bottom:0">
+        <h3>Weekly trends</h3>
+        <div class="chart-canvas-wrap"><canvas id="chart-trend-weekly" aria-label="Weekly trends chart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Recent Transactions</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th><th>Amount</th><th>Type</th><th>Category</th><th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="recent-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="page" id="page-records">
+    <div class="page-title">Transactions</div>
+
+    <div class="section" id="add-form-section" style="display:none">
+      <h3 id="form-title">Add Transaction</h3>
+      <div class="msg-box" id="form-msg"></div>
+      <div class="form-row">
+        <input  type="number" id="f-amount"   placeholder="Amount" min="0.01" step="0.01">
+        <select id="f-type">
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+        <input  type="text"   id="f-category" placeholder="Category (e.g. Salary, Rent)">
+        <input  type="date"   id="f-date">
+        <input  type="text"   id="f-notes"    placeholder="Notes (optional)">
+        <button class="btn-orange" id="form-submit-btn" onclick="submitRecord()">Add</button>
+        <button class="btn-ghost"  id="form-cancel-btn" onclick="cancelEdit()" style="display:none">Cancel</button>
+      </div>
+      <input type="hidden" id="f-edit-id">
+    </div>
+
+    <div class="section">
+      <h3>Filter</h3>
+      <div class="form-row">
+        <select id="ft-type" onchange="loadRecords(1)">
+          <option value="">All types</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+        <input type="text" id="ft-category" placeholder="Category" onchange="loadRecords(1)">
+        <input type="date" id="ft-from"     onchange="loadRecords(1)">
+        <input type="date" id="ft-to"       onchange="loadRecords(1)">
+        <button class="btn-blue"  onclick="loadRecords(1)">Apply</button>
+        <button class="btn-ghost" onclick="clearFilters()">Clear</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>All Transactions</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th><th>Amount</th><th>Type</th><th>Category</th><th>Notes</th>
+            <th id="rec-action-th"></th>
+          </tr>
+        </thead>
+        <tbody id="records-body"></tbody>
+      </table>
+
+      <div class="pagination">
+        <button id="prev-btn" onclick="changePage(-1)" disabled>← Prev</button>
+        <span class="pinfo" id="page-info">Page 1</span>
+        <button id="next-btn" onclick="changePage(1)">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: Reports (analyst + admin) -->
+  <div class="page" id="page-reports">
+    <div class="page-title">Reports & Trends</div>
+
+    <div class="section">
+      <h3>Period</h3>
+      <div style="display:flex;gap:10px">
+        <button class="btn-orange" onclick="loadTrends('monthly')">Monthly</button>
+        <button class="btn-blue"   onclick="loadTrends('weekly')">Weekly</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Trends</h3>
+      <table id="trends-table">
+        <thead>
+          <tr>
+            <th>Period</th>
+            <th>Income</th>
+            <th>Expense</th>
+            <th>Net</th>
+          </tr>
+        </thead>
+        <tbody id="trends-body"></tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h3>Category Breakdown</h3>
+      <table>
+        <thead>
+          <tr><th>Category</th><th>Income</th><th>Expense</th></tr>
+        </thead>
+        <tbody id="category-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGE: Insights (analyst + admin) -->
+  <div class="page" id="page-insights">
+    <div class="page-title">Insights</div>
+
+    <div class="insight-grid" id="insight-cards"></div>
+
+    <div class="section" style="margin-top:22px">
+      <h3>Top Expense Categories</h3>
+      <table>
+        <thead><tr><th>Category</th><th>Total Spent</th></tr></thead>
+        <tbody id="top-expense-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="page" id="page-users">
+    <div class="page-title">User Management</div>
+
+    <div class="section">
+      <h3>Add New User</h3>
+      <div class="msg-box" id="user-msg"></div>
+      <div class="form-row">
+        <input  type="text"     id="u-name"     placeholder="Full name">
+        <input  type="email"    id="u-email"    placeholder="Email address">
+        <input  type="password" id="u-password" placeholder="Password (min 6 chars)">
+        <select id="u-role">
+          <option value="viewer">Viewer</option>
+          <option value="analyst">Analyst</option>
+          <option value="admin">Admin</option>
+        </select>
+        <button class="btn-orange" onclick="createUser()">Add User</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>All Users</h3>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="users-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const token = localStorage.getItem("token");
+const user  = JSON.parse(localStorage.getItem("user") || "null");
+
+if (!token || !user) {
+  window.location.href = "/login";
+}
+
+const role = user.role;
+
+const DASH_CHART_COLORS = [
+  "#1a3c6e", "#f47c20", "#27ae60", "#e74c3c", "#9b59b6",
+  "#3498db", "#1abc9c", "#e67e22", "#34495e", "#16a085"
+];
+
+let dashboardChartInstances = { pie: null, monthly: null, weekly: null };
+
+function destroyDashboardChart(key) {
+  if (dashboardChartInstances[key]) {
+    dashboardChartInstances[key].destroy();
+    dashboardChartInstances[key] = null;
+  }
+}
+
+function authHeaders() {
+  return {
+    "Content-Type":  "application/json",
+    "Authorization": "Bearer " + token
+  };
+}
+
+function toast(msg, type = "success") {
+  const el      = document.getElementById("toast");
+  el.textContent = msg;
+  el.className  = `toast ${type} show`;
+  setTimeout(() => { el.classList.remove("show"); }, 3000);
+}
+
+const NAV_ITEMS = {
+  viewer:  [
+    { id: "dashboard", icon: "📊", label: "Dashboard" },
+    { id: "records",   icon: "📋", label: "Transactions" },
+  ],
+  analyst: [
+    { id: "dashboard", icon: "📊", label: "Dashboard" },
+    { id: "records",   icon: "📋", label: "Transactions" },
+    { id: "reports",   icon: "📈", label: "Reports" },
+    { id: "insights",  icon: "💡", label: "Insights" },
+  ],
+  admin: [
+    { id: "dashboard", icon: "📊", label: "Dashboard" },
+    { id: "records",   icon: "📋", label: "Transactions" },
+    { id: "reports",   icon: "📈", label: "Reports" },
+    { id: "insights",  icon: "💡", label: "Insights" },
+    { id: "users",     icon: "👥", label: "Users" },
+  ]
+};
+
+function buildNav() {
+  document.getElementById("sidebar-name").textContent = user.name;
+  document.getElementById("sidebar-role").textContent = role;
+
+  const nav   = document.getElementById("nav");
+  const items = NAV_ITEMS[role] || NAV_ITEMS.viewer;
+
+  items.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "nav-item" + (item.id === "dashboard" ? " active" : "");
+    div.innerHTML = `<span class="icon">${item.icon}</span>${item.label}`;
+    div.onclick   = () => switchPage(item.id);
+    div.dataset.page = item.id;
+    nav.appendChild(div);
+  });
+}
+
+function switchPage(pageId) {
+  document.querySelectorAll(".nav-item").forEach(el => {
+    el.classList.toggle("active", el.dataset.page === pageId);
+  });
+  document.querySelectorAll(".page").forEach(el => {
+    el.classList.toggle("active", el.id === "page-" + pageId);
+  });
+  if (pageId === "dashboard") loadDashboard();
+  if (pageId === "records")   loadRecords(1);
+  if (pageId === "reports")   loadTrends("monthly");
+  if (pageId === "insights")  loadInsights();
+  if (pageId === "users")     loadUsers();
+}
+
+async function loadDashboard() {
+  const [sumRes, recentRes, mTrendRes, wTrendRes] = await Promise.all([
+    fetch("/dashboard/summary", { headers: authHeaders() }),
+    fetch("/dashboard/recent?limit=8", { headers: authHeaders() }),
+    fetch("/dashboard/trends?period=monthly", { headers: authHeaders() }),
+    fetch("/dashboard/trends?period=weekly", { headers: authHeaders() })
+  ]);
+
+  const data = await sumRes.json();
+  if (!data.success) return;
+
+  const d = data.data;
+  document.getElementById("s-income").textContent  = "₹" + (d.total_income ?? 0);
+  document.getElementById("s-expense").textContent = "₹" + (d.total_expense ?? 0);
+  document.getElementById("s-balance").textContent = "₹" + d.net_balance;
+
+  const cardsEl = document.getElementById("summary-cards");
+  cardsEl.querySelectorAll(".extra-card").forEach(e => e.remove());
+
+  if (d.savings_rate !== undefined) {
+    cardsEl.insertAdjacentHTML("beforeend", `
+      <div class="card extra-card" style="border-top-color:#9b59b6">
+        <div class="clabel">Savings rate</div>
+        <div class="cvalue" style="color:#9b59b6">${d.savings_rate}%</div>
+      </div>
+    `);
+  }
+
+  const pieEmpty = document.getElementById("pie-empty");
+  const pieCanvas = document.getElementById("chart-expense-pie");
+  if (typeof Chart !== "undefined" && pieCanvas) {
+    destroyDashboardChart("pie");
+    const pieLabels = [];
+    const pieData = [];
+    if (d.category_totals) {
+      Object.entries(d.category_totals).forEach(([cat, vals]) => {
+        const ex = vals.expense || 0;
+        if (ex > 0) {
+          pieLabels.push(cat);
+          pieData.push(ex);
+        }
+      });
+    }
+    const bgColors = pieLabels.map((_, i) => DASH_CHART_COLORS[i % DASH_CHART_COLORS.length]);
+    if (pieLabels.length === 0) {
+      pieEmpty.style.display = "block";
+      pieCanvas.style.display = "none";
+    } else {
+      pieEmpty.style.display = "none";
+      pieCanvas.style.display = "block";
+      dashboardChartInstances.pie = new Chart(pieCanvas.getContext("2d"), {
+        type: "pie",
+        data: {
+          labels: pieLabels,
+          datasets: [{
+            data: pieData,
+            backgroundColor: bgColors,
+            borderWidth: 1,
+            borderColor: "#fff"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } }
+          }
+        }
+      });
+    }
+  }
+
+  const mJson = await mTrendRes.json();
+  const wJson = await wTrendRes.json();
+
+  function renderTrendBar(canvasId, key, trendPayload) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || typeof Chart === "undefined") return;
+    destroyDashboardChart(key);
+    const wrap = canvas.closest(".chart-canvas-wrap");
+    let hint = wrap && wrap.querySelector(".trend-empty-hint");
+    if (wrap && !hint) {
+      hint = document.createElement("p");
+      hint.className = "trend-empty-hint";
+      hint.style.cssText = "text-align:center;color:#aaa;padding:48px 12px;font-size:14px;margin:0";
+      wrap.appendChild(hint);
+    }
+    const raw = (trendPayload && trendPayload.success && trendPayload.data) ? trendPayload.data : {};
+    const entries = Object.entries(raw).sort((a, b) => a[0].localeCompare(b[0]));
+    if (entries.length === 0) {
+      canvas.style.display = "none";
+      if (hint) {
+        hint.textContent = "No data for this view yet.";
+        hint.style.display = "block";
+      }
+      return;
+    }
+    canvas.style.display = "block";
+    if (hint) hint.style.display = "none";
+    const labels = entries.map(([p]) => p);
+    const income = entries.map(([, v]) => v.income || 0);
+    const expense = entries.map(([, v]) => v.expense || 0);
+    dashboardChartInstances[key] = new Chart(canvas.getContext("2d"), {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          { label: "Income", data: income, backgroundColor: "rgba(39, 174, 96, 0.75)" },
+          { label: "Expense", data: expense, backgroundColor: "rgba(231, 76, 60, 0.75)" }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "top" } },
+        scales: {
+          x: { ticks: { maxRotation: 45, minRotation: 0, font: { size: 10 } } },
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  }
+
+  renderTrendBar("chart-trend-monthly", "monthly", mJson);
+  renderTrendBar("chart-trend-weekly", "weekly", wJson);
+
+  const recentData = await recentRes.json();
+  const tbody = document.getElementById("recent-body");
+  tbody.innerHTML = "";
+
+  if (!recentData.data || recentData.data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="eicon">📭</div><p>No transactions yet</p></div></td></tr>`;
+    return;
+  }
+
+  recentData.data.forEach(r => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${r.date}</td>
+        <td><strong>₹${r.amount}</strong></td>
+        <td><span class="badge ${r.type}">${r.type}</span></td>
+        <td>${r.category}</td>
+        <td>${r.notes || "—"}</td>
+      </tr>`;
+  });
+}
+
+let currentPage = 1;
+let editingId   = null;
+
+function setupRecordsPage() {
+  if (role === "analyst" || role === "admin") {
+    document.getElementById("add-form-section").style.display = "block";
+  }
+  if (role === "analyst" || role === "admin") {
+    document.getElementById("rec-action-th").textContent = "Actions";
+  }
+}
+
+async function loadRecords(page = 1) {
+  currentPage = page;
+  const params = new URLSearchParams({ page, limit: 15 });
+
+  const t  = document.getElementById("ft-type").value;
+  const c  = document.getElementById("ft-category").value.trim();
+  const f  = document.getElementById("ft-from").value;
+  const to = document.getElementById("ft-to").value;
+
+  if (t)  params.append("type",     t);
+  if (c)  params.append("category", c);
+  if (f)  params.append("from",     f);
+  if (to) params.append("to",       to);
+
+  const res  = await fetch("/records?" + params, { headers: authHeaders() });
+  const data = await res.json();
+  if (!data.success) return;
+
+  const tbody = document.getElementById("records-body");
+  tbody.innerHTML = "";
+
+  if (data.data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="eicon">📭</div><p>No transactions match your filters</p></div></td></tr>`;
+  } else {
+    data.data.forEach(r => {
+      let actions = "";
+      if (role === "analyst" || role === "admin") {
+        actions += `<button class="btn-edit" onclick="startEdit(${r.id}, ${r.amount}, '${r.type}', '${r.category}', '${r.date}', '${(r.notes||"").replace(/'/g,"\\'")}')">Edit</button>`;
+      }
+      if (role === "admin") {
+        actions += `<button class="btn-del" onclick="deleteRecord(${r.id})">Delete</button>`;
+      }
+
+      tbody.innerHTML += `
+        <tr>
+          <td>${r.date}</td>
+          <td><strong>₹${r.amount}</strong></td>
+          <td><span class="badge ${r.type}">${r.type}</span></td>
+          <td>${r.category}</td>
+          <td>${r.notes || "—"}</td>
+          <td>${actions}</td>
+        </tr>`;
+    });
+  }
+
+  const p = data.pagination;
+  document.getElementById("page-info").textContent  = `Page ${p.page} of ${p.total_pages}`;
+  document.getElementById("prev-btn").disabled = p.page <= 1;
+  document.getElementById("next-btn").disabled = p.page >= p.total_pages;
+}
+
+function changePage(dir) { loadRecords(currentPage + dir); }
+
+function clearFilters() {
+  document.getElementById("ft-type").value     = "";
+  document.getElementById("ft-category").value = "";
+  document.getElementById("ft-from").value     = "";
+  document.getElementById("ft-to").value       = "";
+  loadRecords(1);
+}
+
+async function submitRecord() {
+  const amount   = parseFloat(document.getElementById("f-amount").value);
+  const type     = document.getElementById("f-type").value;
+  const category = document.getElementById("f-category").value.trim();
+  const date     = document.getElementById("f-date").value;
+  const notes    = document.getElementById("f-notes").value.trim();
+  const editId   = document.getElementById("f-edit-id").value;
+
+  if (!amount || amount <= 0) return showFormMsg("Enter a valid amount.", false);
+  if (!category)              return showFormMsg("Category is required.", false);
+  if (!date)                  return showFormMsg("Date is required.", false);
+
+  const isEdit = !!editId;
+  const url    = isEdit ? `/records/${editId}` : "/records";
+  const method = isEdit ? "PATCH" : "POST";
+
+  const res  = await fetch(url, {
+    method,
+    headers: authHeaders(),
+    body: JSON.stringify({ amount, type, category, date, notes })
+  });
+  const data = await res.json();
+
+  if (!data.success) {
+    showFormMsg(data.error || "Something went wrong.", false);
+    return;
+  }
+
+  toast(isEdit ? "Record updated!" : "Record added!");
+  cancelEdit();
+  loadRecords(isEdit ? currentPage : 1);
+  if (document.getElementById("page-dashboard").classList.contains("active")) loadDashboard();
+}
+
+function startEdit(id, amount, type, category, date, notes) {
+  editingId = id;
+  document.getElementById("f-edit-id").value   = id;
+  document.getElementById("f-amount").value    = amount;
+  document.getElementById("f-type").value      = type;
+  document.getElementById("f-category").value  = category;
+  document.getElementById("f-date").value      = date;
+  document.getElementById("f-notes").value     = notes;
+  document.getElementById("form-title").textContent          = "Edit Transaction";
+  document.getElementById("form-submit-btn").textContent     = "Save Changes";
+  document.getElementById("form-cancel-btn").style.display   = "inline-block";
+
+  document.getElementById("add-form-section").scrollIntoView({ behavior: "smooth" });
+}
+
+function cancelEdit() {
+  editingId = null;
+  document.getElementById("f-edit-id").value   = "";
+  document.getElementById("f-amount").value    = "";
+  document.getElementById("f-category").value  = "";
+  document.getElementById("f-notes").value     = "";
+  document.getElementById("form-title").textContent          = "Add Transaction";
+  document.getElementById("form-submit-btn").textContent     = "Add";
+  document.getElementById("form-cancel-btn").style.display   = "none";
+  document.getElementById("form-msg").style.display          = "none";
+}
+
+async function deleteRecord(id) {
+  if (!confirm("Delete this record? This cannot be undone.")) return;
+
+  const res  = await fetch(`/records/${id}`, { method: "DELETE", headers: authHeaders() });
+  const data = await res.json();
+
+  if (!data.success) { toast(data.error, "error"); return; }
+  toast("Record deleted.");
+  loadRecords(currentPage);
+  loadDashboard();
+}
+
+function showFormMsg(msg, ok) {
+  const el = document.getElementById("form-msg");
+  el.textContent   = msg;
+  el.className     = "msg-box " + (ok ? "ok" : "err");
+  el.style.display = "block";
+}
+
+async function loadTrends(period = "monthly") {
+  const res  = await fetch(`/dashboard/trends?period=${period}`, { headers: authHeaders() });
+  const data = await res.json();
+  if (!data.success) return;
+
+  const tbody = document.getElementById("trends-body");
+  tbody.innerHTML = "";
+
+  const entries = Object.entries(data.data).sort().reverse();
+  if (entries.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#aaa;padding:20px">No data</td></tr>`;
+  } else {
+    entries.forEach(([period, vals]) => {
+      const netColor = vals.net >= 0 ? "#27ae60" : "#e74c3c";
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${period}</strong></td>
+          <td style="color:#27ae60;font-weight:600">₹${vals.income}</td>
+          <td style="color:#e74c3c;font-weight:600">₹${vals.expense}</td>
+          <td style="color:${netColor};font-weight:700">₹${vals.net}</td>
+        </tr>`;
+    });
+  }
+
+  const sumRes  = await fetch("/dashboard/summary", { headers: authHeaders() });
+  const sumData = await sumRes.json();
+  if (!sumData.success) return;
+
+  const catBody = document.getElementById("category-body");
+  catBody.innerHTML = "";
+
+  const cats = sumData.data.category_totals;
+  if (cats) {
+    Object.entries(cats).forEach(([cat, vals]) => {
+      catBody.innerHTML += `
+        <tr>
+          <td><strong>${cat}</strong></td>
+          <td style="color:#27ae60">₹${vals.income || 0}</td>
+          <td style="color:#e74c3c">₹${vals.expense || 0}</td>
+        </tr>`;
+    });
+  }
+}
+
+async function loadInsights() {
+  const [sumRes, insRes] = await Promise.all([
+    fetch("/dashboard/summary",  { headers: authHeaders() }),
+    fetch("/dashboard/insights", { headers: authHeaders() })
+  ]);
+
+  const sumData = await sumRes.json();
+  const insData = await insRes.json();
+  if (!sumData.success || !insData.success) return;
+
+  const d  = sumData.data;
+  const id = insData.data;
+
+  document.getElementById("insight-cards").innerHTML = `
+    <div class="insight-card">
+      <div class="ilabel">Savings Rate</div>
+      <div class="ivalue">${d.savings_rate || 0}%</div>
+      <div class="isub">of total income saved</div>
+    </div>
+    <div class="insight-card">
+      <div class="ilabel">Avg Monthly Spend</div>
+      <div class="ivalue">₹${id.avg_monthly_expense || 0}</div>
+      <div class="isub">average per month</div>
+    </div>
+    <div class="insight-card">
+      <div class="ilabel">Top Expense Category</div>
+      <div class="ivalue">${id.top_expense_category || "—"}</div>
+      <div class="isub">highest spending area</div>
+    </div>
+    <div class="insight-card">
+      <div class="ilabel">Net Balance</div>
+      <div class="ivalue">₹${d.net_balance || 0}</div>
+      <div class="isub">income minus expenses</div>
+    </div>
+  `;
+
+  const tbody = document.getElementById("top-expense-body");
+  tbody.innerHTML = "";
+  (id.expense_by_category || []).forEach(row => {
+    tbody.innerHTML += `
+      <tr>
+        <td><strong>${row.category}</strong></td>
+        <td style="color:#e74c3c;font-weight:600">₹${row.total}</td>
+      </tr>`;
+  });
+}
+
+async function loadUsers() {
+  const res  = await fetch("/users", { headers: authHeaders() });
+  const data = await res.json();
+  if (!data.success) return;
+
+  const tbody = document.getElementById("users-body");
+  tbody.innerHTML = "";
+
+  data.data.forEach(u => {
+    const isSelf = u.id === user.id;
+    tbody.innerHTML += `
+      <tr>
+        <td><strong>${u.name}</strong></td>
+        <td>${u.email}</td>
+        <td>
+          <select onchange="changeRole(${u.id}, this.value)" style="padding:4px 8px;border-radius:5px;border:1.5px solid #dde2ea;font-size:12px;">
+            <option value="viewer"  ${u.role === "viewer"  ? "selected" : ""}>Viewer</option>
+            <option value="analyst" ${u.role === "analyst" ? "selected" : ""}>Analyst</option>
+            <option value="admin"   ${u.role === "admin"   ? "selected" : ""}>Admin</option>
+          </select>
+        </td>
+        <td>
+          <select onchange="changeStatus(${u.id}, this.value)" style="padding:4px 8px;border-radius:5px;border:1.5px solid #dde2ea;font-size:12px;">
+            <option value="active"   ${u.status === "active"   ? "selected" : ""}>Active</option>
+            <option value="inactive" ${u.status === "inactive" ? "selected" : ""}>Inactive</option>
+          </select>
+        </td>
+        <td>
+          ${!isSelf ? `<button class="btn-del" onclick="deleteUser(${u.id})">Delete</button>` : '<span style="color:#aaa;font-size:12px">You</span>'}
+        </td>
+      </tr>`;
+  });
+}
+
+async function changeRole(userId, newRole) {
+  const res  = await fetch(`/users/${userId}`, {
+    method:  "PATCH",
+    headers: authHeaders(),
+    body:    JSON.stringify({ role: newRole })
+  });
+  const data = await res.json();
+  if (!data.success) { toast(data.error, "error"); return; }
+  toast("Role updated to " + newRole);
+}
+
+async function changeStatus(userId, newStatus) {
+  const res  = await fetch(`/users/${userId}`, {
+    method:  "PATCH",
+    headers: authHeaders(),
+    body:    JSON.stringify({ status: newStatus })
+  });
+  const data = await res.json();
+  if (!data.success) { toast(data.error, "error"); return; }
+  toast("Status updated to " + newStatus);
+}
+
+async function createUser() {
+  const name     = document.getElementById("u-name").value.trim();
+  const email    = document.getElementById("u-email").value.trim();
+  const password = document.getElementById("u-password").value;
+  const urole    = document.getElementById("u-role").value;
+  const msgEl    = document.getElementById("user-msg");
+  msgEl.style.display = "none";
+
+  if (!name || !email || !password) {
+    msgEl.textContent   = "All fields are required.";
+    msgEl.className     = "msg-box err";
+    msgEl.style.display = "block";
+    return;
+  }
+
+  const res  = await fetch("/users", {
+    method:  "POST",
+    headers: authHeaders(),
+    body:    JSON.stringify({ name, email, password, role: urole })
+  });
+  const data = await res.json();
+
+  if (!data.success) {
+    msgEl.textContent   = data.error;
+    msgEl.className     = "msg-box err";
+    msgEl.style.display = "block";
+    return;
+  }
+
+  toast("User created!");
+  document.getElementById("u-name").value     = "";
+  document.getElementById("u-email").value    = "";
+  document.getElementById("u-password").value = "";
+  loadUsers();
+}
+
+async function deleteUser(userId) {
+  if (!confirm("Delete this user permanently?")) return;
+  const res  = await fetch(`/users/${userId}`, { method: "DELETE", headers: authHeaders() });
+  const data = await res.json();
+  if (!data.success) { toast(data.error, "error"); return; }
+  toast("User deleted.");
+  loadUsers();
+}
+
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  window.location.href = "/login";
+}
+
+buildNav();
+setupRecordsPage();
+loadDashboard();
+</script>
+</body>
+</html>
